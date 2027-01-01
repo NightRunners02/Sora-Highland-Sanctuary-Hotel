@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SORA Highland Sanctuary">
+  <defs>
+    <linearGradient id="sora-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d353b" />
+      <stop offset="100%" stop-color="#101d20" />
+    </linearGradient>
+    <linearGradient id="sora-sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e35442" />
+      <stop offset="100%" stop-color="#b82c1e" />
+    </linearGradient>
+  </defs>
+
+  <!-- Sanctuary deep slate squircle -->
+  <rect x="20" y="20" width="472" height="472" rx="112" fill="url(#sora-bg)" />
+  <rect
+    x="38"
+    y="38"
+    width="436"
+    height="436"
+    rx="96"
+    fill="none"
+    stroke="#faf7ef"
+    stroke-opacity="0.16"
+    stroke-width="4"
+  />
+
+  <!-- Vermilion alpine rising sun -->
+  <circle cx="256" cy="198" r="70" fill="url(#sora-sun)" />
+
+  <!-- Subtle architectural torii eaves & lintel in ivory -->
+  <path
+    d="M126 144 Q256 172 386 144"
+    fill="none"
+    stroke="#faf7ef"
+    stroke-width="16"
+    stroke-linecap="round"
+  />
+  <path
+    d="M158 182 L354 182"
+    fill="none"
+    stroke="#faf7ef"
+    stroke-width="11"
+    stroke-linecap="round"
+    stroke-opacity="0.92"
+  />
+  <path
+    d="M192 162 L192 276 M320 162 L320 276"
+    fill="none"
+    stroke="#faf7ef"
+    stroke-width="13"
+    stroke-linecap="round"
+  />
+
+  <!-- Twin Hakone mountain ridges -->
+  <path
+    d="M78 326 L186 238 L252 292 L326 226 L434 326"
+    fill="none"
+    stroke="#faf7ef"
+    stroke-width="15"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Mineral onsen water horizon ripples -->
+  <path
+    d="M112 362 Q160 348 208 362 T304 362 T400 362"
+    fill="none"
+    stroke="#faf7ef"
+    stroke-width="11"
+    stroke-linecap="round"
+    stroke-opacity="0.88"
+  />
+  <path
+    d="M168 398 Q212 386 256 398 T344 398"
+    fill="none"
+    stroke="#d8c39b"
+    stroke-width="9"
+    stroke-linecap="round"
+    stroke-opacity="0.82"
+  />
+</svg>

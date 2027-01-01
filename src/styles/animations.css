@@ -1,0 +1,1066 @@
+/* ==========================================================================
+   SORA HIGHLAND SANCTUARY — Motion System, Controls & Night Mode Polish
+   GPU-composited animations (transform, opacity, filter) respecting
+   prefers-reduced-motion.
+   ========================================================================== */
+
+:root {
+  --sora-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sora-ease-soft: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --sora-surface-glass: rgba(250, 247, 239, 0.86);
+  --sora-surface-card: #f5f0e3;
+  --sora-shadow-float: 0 18px 46px rgba(22, 34, 29, 0.14),
+    0 2px 8px rgba(22, 34, 29, 0.06);
+}
+
+/* ---------- Refined Night Mode Palette & High-Contrast Surfaces ---------- */
+html.night-mode {
+  color-scheme: dark;
+  --paper: #111614;
+  --paper-rgb: 17, 22, 20;
+  --ink: #f3efe4;
+  --ink-rgb: 243, 239, 228;
+  --sea: #2d6677;
+  --olive: #c0cfac;
+  --line: rgba(243, 239, 228, 0.2);
+  --vermilion: #ef7461;
+  --sora-surface-glass: rgba(17, 22, 20, 0.88);
+  --sora-surface-card: #18201d;
+  --sora-surface-elevated: #202a26;
+  --sora-shadow-float: 0 22px 52px rgba(0, 0, 0, 0.54),
+    0 2px 10px rgba(0, 0, 0, 0.32);
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+html.night-mode body {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+html.night-mode header:not(.clear) {
+  background: var(--sora-surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+
+html.night-mode header.clear {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 15, 14, 0.68) 0%,
+    rgba(10, 15, 14, 0.26) 64%,
+    transparent 100%
+  );
+  color: #faf7ef;
+}
+
+html.night-mode header.clear .reserve {
+  background: #f3efe4;
+  color: #111614;
+}
+
+html.night-mode header.clear .reserve:hover {
+  background: #ffffff;
+  color: #102429;
+}
+
+html.night-mode .h-stage,
+html.night-mode .v-stage,
+html.night-mode main,
+html.night-mode footer,
+html.night-mode .ed-page,
+html.night-mode .itinerary,
+html.night-mode .booking {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+/* Light-tinted sections converted to deep rich nocturnal surfaces */
+html.night-mode .grove,
+html.night-mode .noon,
+html.night-mode .club,
+html.night-mode .retreat,
+html.night-mode .atlas,
+html.night-mode .banner,
+html.night-mode .design3 .details,
+html.night-mode .design5 .details,
+html.night-mode .bookgrid aside,
+html.night-mode .offer {
+  background-color: var(--sora-surface-card) !important;
+  color: #f3efe4 !important;
+  border-color: var(--line);
+}
+
+html.night-mode .banner h1,
+html.night-mode .banner p,
+html.night-mode .banner .label,
+html.night-mode .noon h2,
+html.night-mode .noon .label,
+html.night-mode .grove h2,
+html.night-mode .grove p,
+html.night-mode .grove .label,
+html.night-mode .club h2,
+html.night-mode .club p,
+html.night-mode .retreat h2,
+html.night-mode .retreat p,
+html.night-mode .bookgrid aside h2,
+html.night-mode .bookgrid aside h3,
+html.night-mode .bookgrid aside p,
+html.night-mode .bookgrid aside a,
+html.night-mode .bookgrid aside label {
+  color: #f3efe4;
+}
+
+html.night-mode .banner .label,
+html.night-mode .grove .label,
+html.night-mode .noon .label,
+html.night-mode .club .label,
+html.night-mode .ed-folio-sm,
+html.night-mode .ed-open-block p,
+html.night-mode .ed-extra-copy,
+html.night-mode .ed-sheet-cap,
+html.night-mode .ed-dir-sub,
+html.night-mode .ed-meta,
+html.night-mode figcaption,
+html.night-mode small {
+  color: var(--olive);
+}
+
+html.night-mode .ed-meta strong,
+html.night-mode .ed-open-title {
+  color: #f3efe4;
+}
+
+/* Evening warm twilight gradient in night mode */
+html.night-mode .evening,
+html.night-mode .h-stage main.home .evening {
+  background: linear-gradient(180deg, #211915, #2b1f19 60%, #36251d) !important;
+  color: #f6ead9 !important;
+}
+
+html.night-mode .h-stage main.home .evening {
+  background: linear-gradient(90deg, #211915, #2b1f19 58%, #36251d) !important;
+  background-size: 145% 100% !important;
+}
+
+html.night-mode .evening h2,
+html.night-mode .evening p,
+html.night-mode .evening .label,
+html.night-mode .evening .action {
+  color: #f6ead9 !important;
+  border-color: rgba(246, 234, 217, 0.45);
+}
+
+html.night-mode .evening .action:hover {
+  background: #f6ead9;
+  color: #211915 !important;
+  border-color: #f6ead9;
+}
+
+/* Permanent dark nocturnal bands (.closing, .supper, .afterDark, .availability, .ed-avail)
+   MUST use warm cream #faf7ef foreground — never dark var(--paper)! */
+html.night-mode .closing,
+html.night-mode .supper,
+html.night-mode .afterDark {
+  background-color: #0d212b !important;
+  color: #faf7ef !important;
+  --line: rgba(250, 247, 239, 0.24);
+}
+
+html.night-mode .closing h2,
+html.night-mode .closing p,
+html.night-mode .closing .script,
+html.night-mode .closing .label,
+html.night-mode .supper h2,
+html.night-mode .supper p,
+html.night-mode .supper .label,
+html.night-mode .afterDark h1,
+html.night-mode .afterDark h2,
+html.night-mode .afterDark h3,
+html.night-mode .afterDark p,
+html.night-mode .afterDark .label,
+html.night-mode .afterDark .ed-display,
+html.night-mode .afterDark .ed-folio-sm,
+html.night-mode .afterDark .ed-num,
+html.night-mode .afterDark .ed-open-title,
+html.night-mode .afterDark .ed-meta strong {
+  color: #faf7ef !important;
+}
+
+html.night-mode .afterDark .ed-meta,
+html.night-mode .afterDark .ed-open-block p {
+  color: #ced8d2 !important;
+}
+
+html.night-mode .closing .action:not(.solid),
+html.night-mode .supper .action:not(.solid),
+html.night-mode .afterDark .action:not(.solid),
+html.night-mode .afterDark .save {
+  color: #faf7ef !important;
+  border-color: rgba(250, 247, 239, 0.52);
+  background: transparent;
+}
+
+html.night-mode .closing .action:not(.solid):hover,
+html.night-mode .supper .action:not(.solid):hover,
+html.night-mode .afterDark .action:not(.solid):hover {
+  background: #faf7ef;
+  color: #0d212b !important;
+  border-color: #faf7ef;
+}
+
+html.night-mode .closing .action.solid,
+html.night-mode .supper .action.solid,
+html.night-mode .afterDark .action.solid {
+  background: #faf7ef;
+  color: #0d212b !important;
+  border-color: #faf7ef;
+}
+
+/* Deep sea availability & room booking bands */
+html.night-mode .ed-avail,
+html.night-mode .availability {
+  background: #174552 !important;
+  color: #faf7ef !important;
+}
+
+html.night-mode .ed-avail .ed-h2,
+html.night-mode .ed-avail label,
+html.night-mode .ed-avail-rate,
+html.night-mode .ed-avail .label,
+html.night-mode .availability h2,
+html.night-mode .availability p,
+html.night-mode .availability label,
+html.night-mode .availability .label {
+  color: #faf7ef !important;
+}
+
+html.night-mode .ed-avail input,
+html.night-mode .availability input {
+  background: rgba(12, 22, 26, 0.5);
+  color: #faf7ef;
+  border-color: rgba(250, 247, 239, 0.45);
+}
+
+html.night-mode .ed-avail .solid,
+html.night-mode .availability .solid {
+  background: #faf7ef !important;
+  color: #112a32 !important;
+  border-color: #faf7ef !important;
+}
+
+html.night-mode .ed-avail .solid:hover,
+html.night-mode .availability .solid:hover {
+  background: #e4d8bd !important;
+  border-color: #e4d8bd !important;
+}
+
+/* Room design colored titles & readnext strip */
+html.night-mode .design0 .description h2,
+html.night-mode .design3 .description h2 {
+  color: #c5d4b2;
+}
+
+html.night-mode .design1 .description h2,
+html.night-mode .design4 .description h2,
+html.night-mode .design6 .description h2 {
+  color: #8cc4d4;
+}
+
+html.night-mode .readnext {
+  background: #15211d;
+  color: #f3efe4;
+}
+
+html.night-mode .readnext a {
+  color: #f3efe4;
+}
+
+/* Polaroids & keepsakes in Night Mode */
+html.night-mode .polaroids li {
+  background: #1a2320;
+  border-color: #293632;
+  color: #f3efe4;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+}
+
+html.night-mode .polaroids figcaption {
+  color: #e4ded0;
+}
+
+html.night-mode .engraving,
+html.night-mode .keepsake {
+  filter: invert(0.91) sepia(0.14) brightness(1.06);
+}
+
+html.night-mode .plan {
+  background: #18201d;
+  border-color: var(--line);
+}
+
+html.night-mode .plan text {
+  fill: #f3efe4;
+}
+
+/* Media polish */
+html.night-mode img:not(.engraving):not(.keepsake) {
+  filter: brightness(0.91) contrast(1.04) saturate(0.96);
+}
+
+html.night-mode .cover img,
+html.night-mode .viewer img {
+  filter: brightness(0.95) contrast(1.03);
+}
+
+/* Forms, Selects & Booking Calendar */
+html.night-mode input,
+html.night-mode textarea,
+html.night-mode select {
+  background-color: var(--sora-surface-card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+html.night-mode option {
+  background-color: #18201d;
+  color: #f3efe4;
+}
+
+html.night-mode .arrange select {
+  color: #93cad9;
+}
+
+html.night-mode input::placeholder,
+html.night-mode textarea::placeholder {
+  color: rgba(243, 239, 228, 0.54);
+}
+
+html.night-mode .days button:hover:not(:disabled),
+html.night-mode .days .between {
+  background: rgba(243, 239, 228, 0.16);
+  color: #f3efe4;
+}
+
+html.night-mode .days button[aria-pressed="true"],
+html.night-mode .days .edge {
+  background: #f3efe4;
+  color: #111614;
+}
+
+html.night-mode .atlas .solid {
+  background: #f3efe4;
+  color: #111614;
+}
+
+/* Dialogs & Modals */
+html.night-mode dialog,
+html.night-mode .menu,
+html.night-mode .viewer {
+  background-color: var(--paper);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+html.night-mode dialog::backdrop {
+  background: rgba(5, 8, 7, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+html.night-mode .calendar,
+html.night-mode .summary,
+html.night-mode .itinerary-actions-bar,
+html.night-mode .notice,
+html.night-mode .card,
+html.night-mode .result,
+html.night-mode .export {
+  background-color: var(--sora-surface-card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+html.night-mode .action.solid,
+html.night-mode .reserve {
+  background-color: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+html.night-mode .action.solid:hover,
+html.night-mode .reserve:hover {
+  background-color: #d9cfb8;
+  border-color: #d9cfb8;
+  color: #111614;
+}
+
+html.night-mode .action:not(.solid):hover,
+html.night-mode .ed-dir-filters button:hover,
+html.night-mode .ed-dir-filters button.is-active {
+  background-color: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+html.night-mode .circle,
+html.night-mode .h-nav .circle {
+  border-color: rgba(243, 239, 228, 0.34);
+  color: var(--ink);
+  background: rgba(24, 32, 29, 0.88);
+}
+
+html.night-mode .circle:hover:not(:disabled),
+html.night-mode .h-nav .circle:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+html.night-mode .dial {
+  background: rgba(17, 22, 20, 0.82);
+  backdrop-filter: blur(12px);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+html.night-mode .dial.late {
+  background: rgba(13, 33, 43, 0.92);
+  color: #faf7ef;
+}
+
+html.night-mode .dial a,
+html.night-mode .dial button {
+  color: inherit;
+}
+
+html.night-mode .h-progress {
+  background: rgba(243, 239, 228, 0.16);
+}
+
+html.night-mode .h-progress span {
+  background: var(--ink);
+}
+
+html.night-mode .mv-loader {
+  background-color: #111614;
+  color: #f3efe4;
+}
+
+html.night-mode .mv-shutter {
+  background-color: #18201d;
+}
+
+/* Smooth cross-fade when toggling morning/night mode */
+html.theme-transitioning,
+html.theme-transitioning body,
+html.theme-transitioning header,
+html.theme-transitioning footer,
+html.theme-transitioning main,
+html.theme-transitioning .h-stage,
+html.theme-transitioning .v-stage,
+html.theme-transitioning .action,
+html.theme-transitioning .circle,
+html.theme-transitioning .sora-theme-btn,
+html.theme-transitioning .sora-lang-trigger,
+html.theme-transitioning img {
+  transition: background-color 0.55s var(--sora-ease),
+    color 0.55s var(--sora-ease),
+    border-color 0.55s var(--sora-ease),
+    fill 0.55s var(--sora-ease),
+    filter 0.6s var(--sora-ease) !important;
+}
+
+/* Smooth subtle fade when switching languages */
+html.lang-transitioning main,
+html.lang-transitioning footer {
+  opacity: 0.25;
+  transform: translateY(4px);
+  transition: opacity 0.22s var(--sora-ease), transform 0.22s var(--sora-ease);
+}
+
+main,
+footer {
+  transition: opacity 0.34s var(--sora-ease), transform 0.34s var(--sora-ease);
+}
+
+/* ---------- Header Tools Alignment ---------- */
+header .tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ---------- Icon-Only Theme Toggle Button ---------- */
+.sora-theme-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 28%, transparent);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: transform 0.35s var(--sora-ease),
+    background-color 0.3s var(--sora-ease),
+    border-color 0.3s var(--sora-ease),
+    box-shadow 0.35s var(--sora-ease);
+}
+
+.sora-theme-btn:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  border-color: color-mix(in srgb, currentColor 55%, transparent);
+  transform: translateY(-1px) scale(1.04);
+}
+
+.sora-theme-btn:active {
+  transform: scale(0.94);
+}
+
+.sora-theme-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.sora-theme-icons {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+}
+
+.sora-theme-icons svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.35s var(--sora-ease);
+}
+
+/* Morning state: show Moon icon (click to switch to Night) */
+.sora-theme-btn .sora-icon-moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+.sora-theme-btn .sora-icon-sun {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.45);
+}
+
+/* Night state: show Sun icon (click to switch to Morning) */
+.sora-theme-btn.is-night .sora-icon-moon {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.45);
+}
+.sora-theme-btn.is-night .sora-icon-sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+  color: #f4d28b;
+}
+
+/* Subtle ray shimmer on hover */
+.sora-theme-btn:hover .sora-icon-sun {
+  transform: rotate(22deg) scale(1.08);
+}
+.sora-theme-btn:hover .sora-icon-moon {
+  transform: rotate(-16deg) scale(1.06);
+}
+
+/* ---------- Multi-Language Selector Dropdown ---------- */
+.sora-lang {
+  position: relative;
+  flex-shrink: 0;
+  z-index: 40;
+}
+
+.sora-lang-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 10px 0 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  transition: transform 0.32s var(--sora-ease),
+    background-color 0.28s var(--sora-ease),
+    border-color 0.28s var(--sora-ease);
+}
+
+.sora-lang-trigger:hover,
+.sora-lang.is-open .sora-lang-trigger {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  border-color: color-mix(in srgb, currentColor 58%, transparent);
+  transform: translateY(-1px);
+}
+
+.sora-lang-trigger:active {
+  transform: scale(0.96);
+}
+
+.sora-lang-trigger:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.sora-lang-code {
+  min-width: 18px;
+  text-align: center;
+}
+
+.sora-lang-caret {
+  opacity: 0.72;
+  transition: transform 0.32s var(--sora-ease);
+}
+
+.sora-lang.is-open .sora-lang-caret {
+  transform: rotate(180deg);
+}
+
+.sora-lang-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 196px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 14px;
+  background: var(--sora-surface-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  box-shadow: var(--sora-shadow-float);
+  color: var(--ink);
+  transform-origin: top right;
+  animation: soraDropIn 0.28s var(--sora-ease) both;
+}
+
+.sora-lang-menu li {
+  margin: 0;
+  padding: 0;
+}
+
+.sora-lang-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: background-color 0.22s var(--sora-ease),
+    transform 0.22s var(--sora-ease),
+    color 0.22s var(--sora-ease);
+}
+
+.sora-lang-option:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  transform: translateX(2px);
+}
+
+.sora-lang-option.is-active {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  font-weight: 500;
+}
+
+.sora-lang-opt-short {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  opacity: 0.62;
+  flex-shrink: 0;
+}
+
+.sora-lang-option.is-active .sora-lang-opt-short {
+  opacity: 1;
+}
+
+.sora-lang-opt-label {
+  flex: 1;
+}
+
+.sora-lang-check {
+  flex-shrink: 0;
+  color: var(--vermilion, #c83728);
+  animation: soraCheckPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* ---------- Professional Motion Keyframes ---------- */
+@keyframes soraDropIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes soraCheckPop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-18deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes soraPageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes soraStageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes soraKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.045) translate3d(-0.8%, -0.5%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes soraFadeRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes soraLineDraw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes soraFloatGentle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes soraMenuStagger {
+  from {
+    opacity: 0;
+    transform: translate3d(-12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ---------- Page & Route Entrance ---------- */
+main.inner,
+main.full {
+  animation: soraPageEnter 0.65s var(--sora-ease) both;
+}
+
+main.home {
+  animation: soraStageEnter 0.75s var(--sora-ease) both;
+}
+
+/* Subtle header scrolled transition */
+header {
+  transition: background-color 0.4s var(--sora-ease),
+    color 0.4s var(--sora-ease),
+    border-color 0.4s var(--sora-ease),
+    backdrop-filter 0.4s var(--sora-ease);
+}
+
+header:not(.clear) {
+  background: var(--sora-surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* ---------- Hero Cover Ken Burns ---------- */
+.home .cover img.show {
+  animation: soraKenBurns 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.home .cover .cue {
+  animation: soraFloatGentle 3.2s ease-in-out infinite;
+}
+
+/* ---------- Editorial Entrance & Stagger ---------- */
+.intro.wrap > * {
+  animation: soraFadeRise 0.75s var(--sora-ease) both;
+}
+.intro.wrap > *:nth-child(2) {
+  animation-delay: 0.07s;
+}
+.intro.wrap > *:nth-child(3) {
+  animation-delay: 0.14s;
+}
+.intro.wrap > *:nth-child(4) {
+  animation-delay: 0.21s;
+}
+
+.banner > div > * {
+  animation: soraFadeRise 0.8s var(--sora-ease) both;
+}
+.banner > div > *:nth-child(2) {
+  animation-delay: 0.09s;
+}
+.banner > div > *:nth-child(3) {
+  animation-delay: 0.18s;
+}
+
+.meta {
+  position: relative;
+}
+.meta::after {
+  content: "";
+  display: block;
+  transform-origin: left center;
+  animation: soraLineDraw 0.9s var(--sora-ease) 0.18s both;
+}
+
+/* ---------- Photo Reveal & Hover Depth ---------- */
+main .photo {
+  overflow: hidden;
+}
+
+main .photo img {
+  transition: transform 0.9s var(--sora-ease),
+    opacity 0.6s var(--sora-ease),
+    filter 0.6s var(--sora-ease);
+}
+
+main .photo.reveal {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.985);
+  transition: opacity 0.85s var(--sora-ease),
+    transform 0.9s var(--sora-ease);
+}
+
+main .photo.reveal.seen {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.trio a:hover .photo img,
+.gallery button:hover .photo img,
+.roomshow .openpic:hover .photo img,
+.tile:hover .photo img,
+.row .photo:hover img,
+.details .photo:hover img {
+  transform: scale(1.045);
+}
+
+/* ---------- Interactive Buttons & Links ---------- */
+.action,
+.reserve,
+.leave {
+  transition: transform 0.35s var(--sora-ease),
+    background-color 0.32s var(--sora-ease),
+    color 0.32s var(--sora-ease),
+    border-color 0.32s var(--sora-ease),
+    box-shadow 0.35s var(--sora-ease);
+}
+
+.action:hover,
+.reserve:hover {
+  box-shadow: 0 8px 22px rgba(24, 38, 32, 0.12);
+}
+
+.action:active,
+.reserve:active,
+.circle:active {
+  transform: scale(0.96);
+}
+
+.circle {
+  transition: transform 0.35s var(--sora-ease),
+    background-color 0.28s var(--sora-ease),
+    color 0.28s var(--sora-ease),
+    border-color 0.28s var(--sora-ease);
+}
+
+.circle:hover:not(:disabled) {
+  transform: scale(1.06);
+}
+
+footer nav a,
+.menu nav a {
+  position: relative;
+  transition: opacity 0.25s var(--sora-ease), transform 0.3s var(--sora-ease);
+}
+
+footer nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.38s var(--sora-ease);
+}
+
+footer nav a:hover::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* ---------- Menu & Dialog Animations ---------- */
+dialog[open] {
+  animation: soraFadeRise 0.4s var(--sora-ease) both;
+}
+
+dialog[open]::backdrop {
+  animation: soraBackdropIn 0.35s var(--sora-ease) both;
+}
+
+@keyframes soraBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+dialog.menu[open] nav > div a {
+  animation: soraMenuStagger 0.48s var(--sora-ease) both;
+}
+dialog.menu[open] nav > div > div:nth-child(1) a:nth-child(1) { animation-delay: 0.05s; }
+dialog.menu[open] nav > div > div:nth-child(1) a:nth-child(2) { animation-delay: 0.08s; }
+dialog.menu[open] nav > div > div:nth-child(1) a:nth-child(3) { animation-delay: 0.11s; }
+dialog.menu[open] nav > div > div:nth-child(1) a:nth-child(4) { animation-delay: 0.14s; }
+dialog.menu[open] nav > div > div:nth-child(1) a:nth-child(5) { animation-delay: 0.17s; }
+dialog.menu[open] nav > div > div:nth-child(1) a:nth-child(6) { animation-delay: 0.20s; }
+dialog.menu[open] nav > div > div:nth-child(2) a:nth-child(1) { animation-delay: 0.10s; }
+dialog.menu[open] nav > div > div:nth-child(2) a:nth-child(2) { animation-delay: 0.13s; }
+dialog.menu[open] nav > div > div:nth-child(2) a:nth-child(3) { animation-delay: 0.16s; }
+dialog.menu[open] nav > div > div:nth-child(2) a:nth-child(4) { animation-delay: 0.19s; }
+dialog.menu[open] nav > div > div:nth-child(2) a:nth-child(5) { animation-delay: 0.22s; }
+dialog.menu[open] nav > div > div:nth-child(2) a:nth-child(6) { animation-delay: 0.25s; }
+dialog.menu[open] nav > div > div:nth-child(2) a:nth-child(7) { animation-delay: 0.28s; }
+dialog.menu[open] nav > div > div:nth-child(2) a:nth-child(8) { animation-delay: 0.31s; }
+
+/* Gallery & Viewer crossfade */
+.viewer .slide img {
+  animation: soraDropIn 0.42s var(--sora-ease) both;
+}
+
+/* Booking step transition */
+.step-pane,
+.book .stage > * {
+  animation: soraFadeRise 0.48s var(--sora-ease) both;
+}
+
+/* Progress bar smooth scale */
+.h-progress span {
+  transition: transform 0.16s linear;
+}
+
+/* Custom magnetic cursor refinement */
+.cursor {
+  transition: transform 0.12s var(--sora-ease), opacity 0.2s ease;
+}
+
+/* ---------- Mobile Responsive Tweaks ---------- */
+@media (max-width: 640px) {
+  .sora-lang-trigger {
+    height: 32px;
+    padding: 0 8px 0 7px;
+  }
+  .sora-theme-btn {
+    width: 32px;
+    height: 32px;
+  }
+  header .tools {
+    gap: 5px;
+  }
+  .sora-lang-menu {
+    right: -12px;
+    min-width: 176px;
+  }
+}
+
+/* ---------- Accessibility: Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  main .photo.reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .home .cover img.active,
+  .home .cover .cue {
+    animation: none !important;
+  }
+}
